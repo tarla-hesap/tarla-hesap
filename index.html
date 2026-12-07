@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TarlaHesap" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M32 46V26M32 26c0-7 6-12 13-12-1 7-6 12-13 12zm0 4c0-6-5-11-12-11 1 6 5 11 12 11z' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M32 46V26M32 26c0-7 6-12 13-12-1 7-6 12-13 12zm0 4c0-6-5-11-12-11 1 6 5 11 12 11z' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <title>TarlaHesap — Modern Çiftçi Maliyet &amp; Kârlılık Platformu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8faf9;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+    .tab-btn {
+      color: #475569;
+    }
+    .tab-btn:hover {
+      color: #0f172a;
+      background-color: #f1f5f9;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .crop-chip {
+      border-color: #e2e8f0;
+      background-color: #ffffff;
+      color: #334155;
+    }
+    .crop-chip:hover {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+    }
+    .crop-chip.active {
+      border-color: #16a34a;
+      background-color: #f0fdf4;
+      color: #14532d;
+      box-shadow: 0 0 0 1px #16a34a;
+    }
+    .mode-btn.active {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      header, .no-print, #cropBarCard, #inputHelperPanel { display: none !important; }
+      body { background: #ffffff; }
+      main { max-width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Minimalist Glassmorphic Header -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20">
+          <i data-lucide="sprout" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">TarlaHesap</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80">2026</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Akıllı Çiftçi Maliyet, Verim &amp; Kârlılık Takibi</p>
+        </div>
+      </div>
+
+      <nav id="mainNav" class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60">
+        <button type="button" data-tab="hesaplayici" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+          <span>Hesaplayıcı</span>
+        </button>
+        <button type="button" data-tab="defter" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>Tarla Defteri</span>
+          <span id="ledgerBadge" class="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-emerald-600 text-white">0</span>
+        </button>
+
+        <button type="button" data-tab="analiz" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i>
+          <span>Duyarlılık</span>
+        </button>
+        <button type="button" data-tab="takvim" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+          <span>Sezon Planı</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="addToHomeBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition" title="Ana Ekrana Ekle">
+          <i data-lucide="plus-square" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ana Ekrana Ekle</span>
+          <span class="sm:hidden">Ekle</span>
+        </button>
+        <button id="printReportBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition" title="Rapor Yazdır / PDF">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>Rapor</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-700" aria-label="Menü">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileNavDrawer" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-2 flex flex-wrap gap-1.5">
+      <button type="button" data-tab="hesaplayici" class="tab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">Hesaplayıcı</button>
+      <button type="button" data-tab="defter" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">Tarla Defteri</button>
+
+      <button type="button" data-tab="analiz" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">Duyarlılık</button>
+      <button type="button" data-tab="takvim" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">Sezon Planı</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- TAB 1: HESAPLAYICI -->
+    <section id="tab-hesaplayici" class="tab-panel fade-in space-y-6">
+      <!-- Clean Horizontal Crop Selector -->
+      <div id="cropBarCard" class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ekin Şablonu</span>
+            <span class="hidden sm:inline-block text-[11px] text-slate-400">· 2026 TMO, Borsa &amp; Bakanlık verileriyle</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="toggleRefBtn" type="button" class="text-[11px] font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition flex items-center gap-1">
+              <i data-lucide="info" class="w-3.5 h-3.5"></i>
+              <span>2026 Referansları</span>
+            </button>
+            <button id="resetCropBtn" type="button" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+              <span>Sıfırla</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="refDrawer" class="hidden mb-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+          <span><strong>Mazot:</strong> ~92,04–94,60 ₺/lt</span>
+          <span><strong>DAP Gübre:</strong> ~48,36 ₺/kg</span>
+          <span><strong>Üre:</strong> ~29,16 ₺/kg</span>
+          <span><strong>TMO Buğday:</strong> 16,50 ₺/kg</span>
+          <span><strong>TMO Arpa:</strong> 12,75 ₺/kg</span>
+          <span><strong>TÜRKŞEKER Pancar:</strong> 3,72 ₺/kg</span>
+        </div>
+
+        <div id="cropSelectorGrid" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Two-Column Bento Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Inputs (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Card 1: Tarla, Tohum ve Hasat -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-bold">1</span>
+                Tarla, Tohum ve Hasat Verileri
+              </h2>
+              <span class="text-[11px] font-medium text-slate-400">1 Dekar = 1.000 m²</span>
+            </div>
+
+            <!-- Tarla Durumu: Ekimde vs Hasat Edildi -->
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <span class="text-xs font-semibold text-slate-700">Kayıt Aşaması:</span>
+              <div class="inline-flex rounded-xl bg-slate-200/70 p-0.5">
+                <button type="button" data-status-mode="ekimde" class="status-mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-700 transition">🌱 Ekim Zamanı (Hasat Bekliyor)</button>
+                <button type="button" data-status-mode="hasat" class="status-mode-btn active bg-white text-slate-900 shadow-xs px-3 py-1.5 text-xs font-semibold rounded-lg transition">🌾 Hasat Edildi (Tam Hesap)</button>
+              </div>
+            </div>
+
+            <!-- Hasat Gir modunda ekim kutuları yerine tek satırlık özet -->
+            <div id="priorCostSummaryBanner" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-bold text-emerald-950" id="priorSummaryTitle">Büyük Tarla · 20 da</div>
+                <div class="text-emerald-700 mt-0.5" id="priorSummaryDetail">Ekim + Sezon İçi Maliyet: 0 ₺ · Atılan Tohum: 400 kg</div>
+              </div>
+              <button id="showAllPlantingBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100 transition">Ekim Bilgilerini Göster</button>
+            </div>
+
+            <div id="plantingFieldsGroup" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="fieldName" class="block text-xs font-medium text-slate-600 mb-1">Tarla / Parsel Adı</label>
+                <input id="fieldName" type="text" value="Büyük Tarla" placeholder="Örn: Çayır Mevkii" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+              </div>
+              <div>
+                <label for="seasonName" class="block text-xs font-medium text-slate-600 mb-1">Sezon</label>
+                <input id="seasonName" type="text" value="2026 Sezonu" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+              </div>
+              <div>
+                <label for="areaDekar" class="block text-xs font-medium text-slate-600 mb-1">Alan (Dekar)</label>
+                <input id="areaDekar" type="number" min="0.1" step="0.5" value="20" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+              </div>
+            </div>
+
+              <div>
+                <label for="plantingDate" class="block text-xs font-medium text-slate-600 mb-1">Ekim Tarihi</label>
+                <input id="plantingDate" type="date" value="2026-10-15" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+            </div>
+            <div id="harvestDateWrap">
+              <label for="harvestDate" class="block text-xs font-medium text-slate-600 mb-1">Hasat Tarihi</label>
+              <input id="harvestDate" type="date" value="2027-06-20" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            </div>
+
+            <div id="customCropRow" class="hidden">
+              <label for="customCropName" class="block text-xs font-medium text-slate-600 mb-1">Özel Ekin Adı</label>
+              <input id="customCropName" type="text" value="Kuru Fasulye" placeholder="Ekin adını yazın..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            </div>
+
+            <!-- Tohum & Hasat (2 Seçenekli) -->
+            <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-3">
+              <div id="yieldMethodBar" class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900">Hasat Giriş Yöntemi</span>
+                <div class="inline-flex rounded-xl bg-emerald-100/80 p-0.5 border border-emerald-200/80">
+                  <button type="button" data-yield-mode="toplam" class="yield-mode-btn active bg-white text-slate-900 shadow-xs px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">1. Tarladan Alınan Toplam (kg)</button>
+                  <button type="button" data-yield-mode="dekar" class="yield-mode-btn text-emerald-900 px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">2. Dekara Verim (kg/da)</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div id="plantingSeedInputBox">
+                  <label for="seedKgDa" class="block text-xs font-semibold text-emerald-950 mb-1">Dekara Atılan Tohum (kg/da)</label>
+                  <input id="seedKgDa" type="number" min="0" step="0.1" value="20" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  <p class="text-[11px] text-emerald-700 mt-1">Tarlaya Toplam Atılan: <strong id="totalSeedKgLabel">400 kg</strong></p>
+                </div>
+                <div id="harvestYieldBox">
+                  <div id="yieldToplamWrap">
+                    <label for="totalYieldInput" class="block text-xs font-semibold text-emerald-950 mb-1">Tarladan Alınan Toplam Ürün (kg)</label>
+                    <input id="totalYieldInput" type="number" min="0" step="10" value="8800" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                    <p class="text-[11px] text-emerald-700 mt-1">Dekar Başına Verim: <strong id="derivedYieldDaLabel">440 kg/da</strong></p>
+                  </div>
+                  <div id="yieldDekarWrap" class="hidden">
+                    <label for="yieldKgDa" class="block text-xs font-semibold text-emerald-950 mb-1">Dekara Alınan Verim (kg/da)</label>
+                    <input id="yieldKgDa" type="number" min="0" step="1" value="440" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                    <p class="text-[11px] text-emerald-700 mt-1">Toplam Hasat: <strong id="totalYieldKgLabel">8.800 kg (8,80 ton)</strong></p>
+                  </div>
+                </div>
+                <div id="plantingPendingNote" class="hidden flex items-center text-xs text-emerald-800 bg-white/80 rounded-xl p-3 border border-emerald-200/70">
+                  <span>🌱 Şu an <strong>Ekim Zamanı</strong> kaydı giriyorsunuz. Hasat ettiğinizde Tarla Defterinden <strong>"Hasat Gir"</strong> diyerek verim ve satış fiyatını ekleyebilirsiniz.</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="harvestSaleSection" class="space-y-4">
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="salePriceKg" class="block text-xs font-medium text-slate-600 mb-1">Satış Fiyatı (₺/kg)</label>
+                <input id="salePriceKg" type="number" min="0" step="0.1" value="16.5" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <div>
+                <label for="supportTlDa" class="block text-xs font-medium text-slate-600 mb-1">Devlet Desteği (₺/da)</label>
+                <input id="supportTlDa" type="number" min="0" step="10" value="979.6" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <div>
+                <label for="sideIncomeTlDa" class="block text-xs font-medium text-slate-600 mb-1">Yan Gelir / Saman (₺/da)</label>
+                <input id="sideIncomeTlDa" type="number" min="0" step="10" value="450" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+            </div>
+
+            <!-- NEW: Müstahsil Makbuzu & Satış Kesintileri (2026 GVK md. 94/11) -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Satış Kesintileri (Müstahsil / Fire)</span>
+                <span id="deductionSummaryBadge" class="text-[11px] font-semibold text-rose-600">Kesinti: -0 ₺</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div>
+                  <label for="stopajRate" class="block text-[11px] font-medium text-slate-600 mb-1">Stopaj (GVK 94/11)</label>
+                  <select id="stopajRate" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <option value="2" selected>%2 (Borsa Tescilli)</option>
+                    <option value="4">%4 (Borsa Dışı)</option>
+                    <option value="0">%0 (Kesinti Yok)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="fireRate" class="block text-[11px] font-medium text-slate-600 mb-1">Nem / Fire Kesintisi (%)</label>
+                  <input id="fireRate" type="number" min="0" max="50" step="0.5" value="0" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                </div>
+                <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 mt-auto cursor-pointer">
+                  <input id="bagkurCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500" />
+                  <span class="text-[11px] font-medium text-slate-700">SGK Bağ-Kur (%2)</span>
+                </label>
+              </div>
+            </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Gider Kalemleri + Akıllı Miktar Hesaplayıcı -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-xs font-bold">2</span>
+                Gider Kalemleri
+              </h2>
+              <div class="flex items-center gap-2">
+                <button id="toggleQtyHelperBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition flex items-center gap-1">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                  <span>Litre / Kg'dan Hesapla</span>
+                </button>
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/60">
+                  <button type="button" data-mode="dekar" class="mode-btn active px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">₺ / Dekar</button>
+                  <button type="button" data-mode="toplam" class="mode-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-600 transition">Toplam ₺</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- NEW FEATURE: Miktar x Birim Fiyat Yardımcı Hesaplayıcı -->
+            <div id="inputHelperPanel" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Mazot, Gübre &amp; Tohum Miktarından Otomatik Tutar Hesapla (Dekar Başı)</span>
+                <button id="applyQtyHelperBtn" type="button" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">Giderlere Aktar</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 space-y-1.5">
+                  <div class="font-semibold text-slate-700">Mazot (lt/da × ₺/lt)</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input id="qtyFuelLt" type="number" min="0" step="0.5" value="14.5" class="rounded-lg border border-slate-200 px-2 py-1 text-xs" placeholder="lt/da" />
+                    <input id="qtyFuelPrice" type="number" min="0" step="0.1" value="93.0" class="rounded-lg border border-slate-200 px-2 py-1 text-xs" placeholder="₺/lt" />
+                  </div>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 space-y-1.5">
+                  <div class="font-semibold text-slate-700">Gübre (kg/da × ₺/kg)</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input id="qtyFertKg" type="number" min="0" step="1" value="45" class="rounded-lg border border-slate-200 px-2 py-1 text-xs" placeholder="kg/da" />
+                    <input id="qtyFertPrice" type="number" min="0" step="0.5" value="41.0" class="rounded-lg border border-slate-200 px-2 py-1 text-xs" placeholder="₺/kg" />
+                  </div>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 space-y-1.5">
+                  <div class="font-semibold text-slate-700">Tohum (kg/da × ₺/kg)</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input id="qtySeedKg" type="number" min="0" step="0.5" value="20" class="rounded-lg border border-slate-200 px-2 py-1 text-xs" placeholder="kg/da" />
+                    <input id="qtySeedPrice" type="number" min="0" step="0.5" value="26.0" class="rounded-lg border border-slate-200 px-2 py-1 text-xs" placeholder="₺/kg" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4" id="expenseInputsGrid">
+              <div id="plantingExpensesGroup">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">🌱 Ekim &amp; Yetiştirme Giderleri</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="costSeed" class="block text-xs font-medium text-slate-600 mb-1">Tohum / Fide <span class="unit-tag text-slate-400">(TL/da)</span></label>
+                    <input id="costSeed" data-cost="seed" type="number" min="0" step="10" value="520" class="cost-input w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <div>
+                    <label for="costFertilizer" class="block text-xs font-medium text-slate-600 mb-1">Taban &amp; Üst Gübre <span class="unit-tag text-slate-400">(TL/da)</span></label>
+                    <input id="costFertilizer" data-cost="fertilizer" type="number" min="0" step="10" value="1850" class="cost-input w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <div>
+                    <label for="costPesticide" class="block text-xs font-medium text-slate-600 mb-1">Zirai İlaç <span class="unit-tag text-slate-400">(TL/da)</span></label>
+                    <input id="costPesticide" data-cost="pesticide" type="number" min="0" step="10" value="550" class="cost-input w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <div>
+                    <label for="costFuel" class="block text-xs font-medium text-slate-600 mb-1">Mazot / Yakıt <span class="unit-tag text-slate-400">(TL/da)</span></label>
+                    <input id="costFuel" data-cost="fuel" type="number" min="0" step="10" value="1350" class="cost-input w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="costIrrigation" class="block text-xs font-medium text-slate-600 mb-1">Sulama &amp; Elektrik <span class="unit-tag text-slate-400">(TL/da)</span></label>
+                    <input id="costIrrigation" data-cost="irrigation" type="number" min="0" step="10" value="0" class="cost-input w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="harvestExpensesGroup" class="pt-3 border-t border-slate-100">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-2">🌾 Hasat &amp; Dönem Sonu Giderleri</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="costLaborHarvest" class="block text-xs font-medium text-slate-600 mb-1">Biçerdöver, İşçilik &amp; Nakliye <span class="unit-tag text-slate-400">(TL/da)</span></label>
+                    <input id="costLaborHarvest" data-cost="laborHarvest" type="number" min="0" step="10" value="1150" class="cost-input w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <div>
+                    <label for="costRent" class="block text-xs font-medium text-slate-600 mb-1">Arazi Kirası (İcar) <span class="unit-tag text-slate-400">(TL/da)</span></label>
+                    <input id="costRent" data-cost="rent" type="number" min="0" step="10" value="1400" class="cost-input w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="costOther" class="block text-xs font-medium text-slate-600 mb-1">Diğer (TARSİM, Depolama, Amortisman) <span class="unit-tag text-slate-400">(TL/da)</span></label>
+                    <input id="costOther" data-cost="other" type="number" min="0" step="10" value="350" class="cost-input w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="harvestExpensesPendingNote" class="hidden p-3 rounded-xl bg-amber-50/60 border border-amber-200/70 text-xs text-amber-900">
+                🌾 Biçerdöver, nakliye, icar kirası ve dönem sonu giderleri <strong>Hasat Edildi</strong> aşamasında eklenir (şu anki ekim maliyetine dahil edilmez).
+              </div>
+            </div>
+
+            <!-- NEW FEATURE: Kredi / Finansman Maliyeti Slider -->
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex-1">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <label for="financeRateSlider" class="font-medium text-slate-600">Zirai Kredi / Vade Maliyeti Etkisi</label>
+                  <span id="financeRateLabel" class="font-bold text-slate-900">%0 (Peşin)</span>
+                </div>
+                <input id="financeRateSlider" type="range" min="0" max="50" step="5" value="0" class="w-full accent-emerald-600 cursor-pointer" />
+              </div>
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button id="cancelEditBtn" type="button" class="hidden no-print px-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">Vazgeç</button>
+                <button id="saveToLedgerBtn" type="button" class="no-print flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+                  <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                  <span id="saveToLedgerText">Tarla Defterine Kaydet</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Bento Results (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Hero Result Card -->
+          <div id="profitHeroCard" class="rounded-2xl p-5 shadow-sm border transition-colors bg-slate-900 text-white border-slate-800">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400" id="heroSubtitle">Buğday · 20 Dekar</p>
+                <div class="text-3xl sm:text-4xl font-extrabold mt-1 tracking-tight" id="netProfitDisplay">0 ₺</div>
+                <p class="text-xs mt-1 text-slate-300" id="netProfitPerDaDisplay">Dekar başına 0 ₺ net kâr</p>
+              </div>
+              <div class="text-right">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" id="profitPctBadge">+%0,0 Kâr</span>
+                <p class="text-[11px] text-slate-400 mt-1.5" id="marginPctLabel">Gelir Marjı: %0,0</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10 text-xs">
+              <div>
+                <span class="text-slate-400 block">Toplam Gelir</span>
+                <strong class="text-base font-bold text-white" id="totalRevenueDisplay">0 ₺</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Toplam Maliyet</span>
+                <strong class="text-base font-bold text-white" id="totalCostDisplay">0 ₺</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Clean KPI Tiles -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
+              <span class="text-[11px] font-medium text-slate-500">Tohum Verimliliği</span>
+              <p class="text-lg font-extrabold text-slate-900 mt-0.5" id="seedMultiplierDisplay">1 : 22,0</p>
+              <p class="text-[11px] text-slate-400 mt-0.5" id="seedMultiplierSub">1 kg tohumdan 22 kg ürün</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
+              <span class="text-[11px] font-medium text-slate-500">1 Kg Ürün Maliyeti</span>
+              <p class="text-lg font-extrabold text-slate-900 mt-0.5" id="unitCostDisplay">0,00 ₺</p>
+              <p class="text-[11px] text-slate-400 mt-0.5" id="costPerDaDisplay">Dekar: 0 ₺/da</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
+              <span class="text-[11px] font-medium text-slate-500">Başa Baş Verim</span>
+              <p class="text-lg font-extrabold text-amber-600 mt-0.5" id="breakEvenYieldDisplay">0 kg/da</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Maliyeti kurtaran min. verim</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
+              <span class="text-[11px] font-medium text-slate-500">Başa Baş Fiyat</span>
+              <p class="text-lg font-extrabold text-amber-600 mt-0.5" id="breakEvenPriceDisplay">0,00 ₺/kg</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Zarar etmeme taban fiyatı</p>
+            </div>
+          </div>
+
+          <!-- NEW FEATURE: Hedef Kâr % Simülatörü -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="targetProfitSlider" class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="target" class="w-4 h-4 text-emerald-600"></i>
+                <span>Hedef Kâr Simülatörü</span>
+              </label>
+              <span id="targetProfitLabel" class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">%30 Kâr</span>
+            </div>
+            <input id="targetProfitSlider" type="range" min="10" max="100" step="5" value="30" class="w-full accent-emerald-600 cursor-pointer" />
+            <p class="text-xs text-slate-600 leading-relaxed" id="targetSimulatorText">
+              %30 kâr elde etmek için ürünü en az <strong>— ₺/kg</strong>'dan satmalı veya <strong>— kg/da</strong> verim almalısınız.
+            </p>
+          </div>
+
+          <!-- Charts -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Maliyet Dağılımı</h3>
+            <div class="relative h-56">
+              <canvas id="expenseChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Gelir vs. Maliyet</h3>
+            <div class="relative h-48">
+              <canvas id="summaryBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TARLA DEFTERİ -->
+    <section id="tab-defter" class="tab-panel hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Tarla &amp; Sezon Defteri</h2>
+          <p class="text-xs text-slate-500">Kayıtlı parselleriniz tarayıcınızda güvenle saklanır.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="loadSampleFarmBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            Örnek Çiftlik Yükle
+          </button>
+          <button id="exportCsvBtn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            CSV İndir
+          </button>
+          <button id="clearLedgerBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Temizle
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <span class="text-xs text-slate-500 font-medium">Toplam Alan</span>
+          <p class="text-xl font-extrabold text-slate-900 mt-1" id="ledgerTotalArea">0 da</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <span class="text-xs text-slate-500 font-medium">Tohum → Hasat</span>
+          <p class="text-sm font-bold text-slate-900 mt-1.5" id="ledgerTotalSeedYield">0 kg → 0 kg</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <span class="text-xs text-slate-500 font-medium">Toplam Masraf</span>
+          <p class="text-xl font-extrabold text-rose-600 mt-1" id="ledgerTotalCost">0 ₺</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <span class="text-xs text-slate-500 font-medium">Toplam Gelir</span>
+          <p class="text-xl font-extrabold text-emerald-600 mt-1" id="ledgerTotalRevenue">0 ₺</p>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+          <span class="text-xs text-slate-400 font-medium">Genel Net Kâr</span>
+          <p class="text-xl font-extrabold mt-1" id="ledgerTotalNet">0 ₺ (%0)</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="relative flex-1 min-w-[200px] max-w-sm">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="ledgerSearch" type="text" placeholder="Tarla veya ekin ara..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/60 text-xs">
+            <button type="button" data-ledger-filter="all" class="ledger-filter-btn active bg-white text-slate-900 shadow-xs px-2.5 py-1 rounded-lg font-semibold transition">Tümü</button>
+            <button type="button" data-ledger-filter="ekimde" class="ledger-filter-btn text-slate-600 px-2.5 py-1 rounded-lg font-semibold transition">🌱 Ekimde</button>
+            <button type="button" data-ledger-filter="hasat" class="ledger-filter-btn text-slate-600 px-2.5 py-1 rounded-lg font-semibold transition">🌾 Hasat Edildi</button>
+          </div>
+          <span class="text-xs text-slate-500" id="ledgerCountText">0 kayıt</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200/80">
+              <tr>
+                <th class="px-4 py-3">Tarla / Sezon</th>
+                <th class="px-4 py-3">Ekin</th>
+                <th class="px-4 py-3 text-right">Alan</th>
+                <th class="px-4 py-3 text-right">Tohum (kg)</th>
+                <th class="px-4 py-3 text-right">Hasat (kg)</th>
+                <th class="px-4 py-3 text-right">Maliyet</th>
+                <th class="px-4 py-3 text-right">Gelir</th>
+                <th class="px-4 py-3 text-right">Net Kâr (%)</th>
+                <th class="px-4 py-3 text-center">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DUYARLILIK MATRİSİ -->
+    <section id="tab-analiz" class="tab-panel hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Fiyat &amp; Verim Duyarlılık Matrisi</h2>
+            <p class="text-xs text-slate-500">Aktif ekin (<strong id="matrixCropLabel">Buğday</strong>, <strong id="matrixAreaLabel">20 da</strong>) için verim ve fiyatın ±%20 değişiminde net kâr/zarar senaryoları.</p>
+          </div>
+          <button id="goToCalcBtn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Hesaplayıcıya Dön
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-center text-xs sm:text-sm border-collapse rounded-xl overflow-hidden" id="sensitivityTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5 (NEW): SEZON PLANI & İŞLEM TAKVİMİ -->
+    <section id="tab-takvim" class="tab-panel hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Sezonluk Tarla İşlem Takvimi</h2>
+            <p class="text-xs text-slate-500">Seçili ekin (<strong id="calendarCropLabel">Buğday</strong>) için temel ekim, gübreleme, bakım ve hasat adımlarını takip edin.</p>
+          </div>
+          <div class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200/80" id="calendarProgressText">
+            0 / 5 aşama tamamlandı
+          </div>
+        </div>
+        <div id="seasonTasksList" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 border border-slate-200">
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900" id="modalTitle">Emin misiniz?</h3>
+          <p class="text-xs text-slate-500 mt-0.5" id="modalMessage">Bu işlem geri alınamaz.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Vazgeç</button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mid-Season Operation Modal (Üst Gübre, İlaçlama, Sulama, Mazot vb.) -->
+  <div id="midOpModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 border border-slate-200">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Sezon İçi İşlem / Masraf Ekle</h3>
+          <p class="text-xs text-slate-500 mt-0.5" id="midOpFieldSubtitle">Tarla · 0 da</p>
+        </div>
+        <button id="closeMidOpBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label for="midOpDate" class="block font-semibold text-slate-600 mb-1">İşlem Tarihi</label>
+          <input id="midOpDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div>
+          <label for="midOpCategory" class="block font-semibold text-slate-600 mb-1">İşlem Türü</label>
+          <select id="midOpCategory" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="fertilizer">Üst Gübre (Üre / Nitrat)</option>
+            <option value="pesticide">İlaçlama (Ot / Pas / Zararlı)</option>
+            <option value="irrigation">Sulama &amp; Elektrik</option>
+            <option value="fuel">Mazot / Traktör İşçiliği</option>
+            <option value="other">Diğer Masraf</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label for="midOpNote" class="block font-semibold text-slate-600 mb-1">Açıklama</label>
+          <input id="midOpNote" type="text" placeholder="Örn: 15 kg/da Üre atıldı" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div>
+          <label for="midOpAmount" class="block font-semibold text-slate-600 mb-1">Toplam Tutar (₺)</label>
+          <input id="midOpAmount" type="number" min="0" step="50" placeholder="Örn: 4500" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+      </div>
+
+      <div id="midOpHistoryBox" class="max-h-36 overflow-y-auto space-y-1.5 pt-2 border-t border-slate-100 text-xs"></div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="cancelMidOpBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Kapat</button>
+        <button id="saveMidOpBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Masrafı Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Modal -->
+  <div id="homeScreenModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 border border-slate-200">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="sprout" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Ana Ekrana Ekle</h3>
+            <p class="text-xs text-slate-500">TarlaHesap'ı telefonunuzda uygulama gibi kullanın</p>
+          </div>
+        </div>
+        <button id="closeHomeModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+            <span>📱 Android (Chrome)</span>
+          </div>
+          <p>Sağ üst köşedeki <strong>⋮ (Üç Nokta)</strong> menüsüne dokunun ve <strong>"Ana ekrana ekle"</strong> seçeneğini seçin.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+            <span>🍏 iPhone / iPad (Safari)</span>
+          </div>
+          <p>Alt menüdeki <strong>Paylaş (⬆️)</strong> simgesine dokunun, aşağı kaydırıp <strong>"Ana Ekrana Ekle"</strong> seçeneğine basın.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="saveHtmlFromModalBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>HTML Dosyasını Kaydet</span>
+        </button>
+        <button id="okHomeModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">İşlem başarılı</span>
+  </div>
+
+  <script>
+    (function () {
+      const CROPS = [
+        {
+          id: 'bugday', name: 'Buğday', sub: 'Ekmeklik / Makarnalık', icon: '🌾',
+          seedKgDa: 20, yieldKgDa: 440, salePriceKg: 16.50, supportTlDa: 979.60, sideIncomeTlDa: 450,
+          costs: { seed: 520, fertilizer: 1850, pesticide: 550, fuel: 1350, irrigation: 0, laborHarvest: 1150, rent: 1400, other: 350 },
+          tasks: [
+            { stage: 'Ekim & Taban Gübresi', period: 'Ekim - Kasım', detail: 'Dekara 18–22 kg sertifikalı tohum ve DAP taban gübresi uygulaması.' },
+            { stage: 'Kardeşlenme & Üst Gübre', period: 'Şubat - Mart', detail: 'Üre veya amonyum nitrat üst gübrelemesi.' },
+            { stage: 'Yabancı Ot & Pas İlacı', period: 'Mart - Nisan', detail: '2–4 yapraklı dönemde yabancı ot ve septoria/pas kontrolü.' },
+            { stage: 'Süne & Başak Bakımı', period: 'Mayıs', detail: 'Süne mücadelesi ve dane dolum takibi.' },
+            { stage: 'Hasat & Saman Bağlama', period: 'Haziran - Temmuz', detail: 'Biçerdöver hasadı ve saman balyalama.' }
+          ]
+        },
+        {
+          id: 'arpa', name: 'Arpa', sub: 'Yemlik / Biralık', icon: '🌿',
+          seedKgDa: 20, yieldKgDa: 320, salePriceKg: 12.75, supportTlDa: 954.20, sideIncomeTlDa: 400,
+          costs: { seed: 420, fertilizer: 1400, pesticide: 400, fuel: 1200, irrigation: 0, laborHarvest: 950, rent: 1100, other: 250 },
+          tasks: [
+            { stage: 'Toprak Hazırlığı & Ekim', period: 'Ekim - Kasım', detail: 'Dekara 16–22 kg tohum mibzerle ekim.' },
+            { stage: 'Bahar Üst Gübrelemesi', period: 'Şubat - Mart', detail: 'Kardeşlenme öncesi azotlu gübre.' },
+            { stage: 'Yabancı Ot Mücadelesi', period: 'Mart', detail: 'Geniş yapraklı otlara karşı ilaçlama.' },
+            { stage: 'Başak Çıkışı Kontrolü', period: 'Nisan - Mayıs', detail: 'Yaprak lekesi ve yatma kontrolü.' },
+            { stage: 'Erken Hasat', period: 'Haziran', detail: 'Buğdaydan 10–15 gün önce hasat.' }
+          ]
+        },
+        {
+          id: 'misir', name: 'Dane Mısır', sub: 'Sulu Ana Ürün', icon: '🌽',
+          seedKgDa: 2.5, yieldKgDa: 1026, salePriceKg: 15.00, supportTlDa: 954.20, sideIncomeTlDa: 0,
+          costs: { seed: 1350, fertilizer: 2800, pesticide: 850, fuel: 1700, irrigation: 2200, laborHarvest: 1800, rent: 2000, other: 500 },
+          tasks: [
+            { stage: 'Pnömatik Ekim & Taban Gübre', period: 'Nisan', detail: 'Toprak sıcaklığı 10–12°C iken ekim.' },
+            { stage: 'Çapa & Üst Gübre (Üre)', period: 'Mayıs', detail: '4–6 yapraklı dönemde ara çapa ve azot.' },
+            { stage: 'Yoğun Sulama Dönemi', period: 'Haziran - Ağustos', detail: 'Tepe püskülü ve süt olumunda düzenli sulama.' },
+            { stage: 'Mısır Kurdu İlaçlaması', period: 'Temmuz', detail: 'Koçan kurdu ve kırmızı örümcek takibi.' },
+            { stage: 'Dane Hasadı (%14–15 Nem)', period: 'Eylül - Ekim', detail: 'Kurutma maliyeti düşecek nemde biçim.' }
+          ]
+        },
+        {
+          id: 'pamuk', name: 'Kütlü Pamuk', sub: 'Beyaz Altın', icon: '☁️',
+          seedKgDa: 2.8, yieldKgDa: 480, salePriceKg: 35.00, supportTlDa: 1651.50, sideIncomeTlDa: 0,
+          costs: { seed: 1200, fertilizer: 2600, pesticide: 1950, fuel: 2100, irrigation: 2100, laborHarvest: 2850, rent: 2500, other: 600 },
+          tasks: [
+            { stage: 'Delinte Tohum Ekimi', period: 'Nisan - Mayıs', detail: 'Dekara 2,5–3 kg tohum ve taban gübresi.' },
+            { stage: 'Seyreltme & Çapa', period: 'Mayıs - Haziran', detail: 'Sıra üzeri seyreltme ve mekanik çapa.' },
+            { stage: 'Taraklanma & Sulama', period: 'Haziran - Ağustos', detail: 'Yeşilkurt, beyazsinek ve kırmızı örümcek mücadelesi.' },
+            { stage: 'Yaprak Döktürücü (Defoliant)', period: 'Eylül', detail: 'Kozaların %60–70 açtığı dönemde uygulama.' },
+            { stage: 'Makineli Pamuk Hasadı', period: 'Ekim - Kasım', detail: 'Kütlü randıman ve nem kontrolü ile teslim.' }
+          ]
+        },
+        {
+          id: 'aycicegi', name: 'Ayçiçeği', sub: 'Yağlık Hibrit', icon: '🌻',
+          seedKgDa: 0.6, yieldKgDa: 320, salePriceKg: 33.74, supportTlDa: 1101.00, sideIncomeTlDa: 0,
+          costs: { seed: 950, fertilizer: 1600, pesticide: 650, fuel: 1400, irrigation: 600, laborHarvest: 1200, rent: 1500, other: 350 },
+          tasks: [
+            { stage: 'Hibrit Tohum Ekimi', period: 'Mart - Nisan', detail: 'Sıra arası 70 cm olacak şekilde ekim.' },
+            { stage: 'Yabancı Ot & Boğaz Doldurma', period: 'Mayıs', detail: 'İlaçlama ve ara çapa işlemi.' },
+            { stage: 'Tabla Oluşumu Sulaması', period: 'Haziran - Temmuz', detail: 'İmkan varsa 1–2 kritik sulama.' },
+            { stage: 'Kuş & Hastalık Takibi', period: 'Temmuz - Ağustos', detail: 'Olgunlaşma takibi.' },
+            { stage: 'Biçerdöver Hasadı', period: 'Ağustos - Eylül', detail: 'Yağ oranı ve nem ölçümü ile satış.' }
+          ]
+        },
+        {
+          id: 'nohut', name: 'Nohut', sub: 'Kuru Tarım', icon: '🫘',
+          seedKgDa: 12, yieldKgDa: 180, salePriceKg: 35.00, supportTlDa: 734.00, sideIncomeTlDa: 150,
+          costs: { seed: 720, fertilizer: 850, pesticide: 650, fuel: 1150, irrigation: 0, laborHarvest: 1100, rent: 1000, other: 250 },
+          tasks: [
+            { stage: 'Ekim & Azot Fiksasyonu', period: 'Şubat - Mart', detail: 'Antraknoza dayanıklı çeşit ile dekara 10–15 kg ekim.' },
+            { stage: 'Çıkış Öncesi Ot İlacı', period: 'Mart', detail: 'Ekim sonrası yabancı ot kontrolü.' },
+            { stage: 'Antraknoz Koruyucu İlaçlama', period: 'Nisan - Mayıs', detail: 'Yağışlı dönemlerde mantar mücadelesi.' },
+            { stage: 'Yeşil Kurt Kontrolü', period: 'Mayıs - Haziran', detail: 'Bakla bağlama döneminde zararlı kontrolü.' },
+            { stage: 'Hasat & Eleme', period: 'Temmuz', detail: 'Kalibre boylama ile daha yüksek borsa fiyatı.' }
+          ]
+        },
+        {
+          id: 'pancar', name: 'Şeker Pancarı', sub: 'Kota Dahil', icon: '🥬',
+          seedKgDa: 0.5, yieldKgDa: 6500, salePriceKg: 3.72, supportTlDa: 310.00, sideIncomeTlDa: 500,
+          costs: { seed: 1650, fertilizer: 3200, pesticide: 1400, fuel: 2200, irrigation: 2600, laborHarvest: 3400, rent: 2200, other: 650 },
+          tasks: [
+            { stage: 'Monogerm Ekim & Taban Gübre', period: 'Mart - Nisan', detail: 'Sözleşmeli kota dahilinde ekim.' },
+            { stage: 'Tekleme & Çapa', period: 'Mayıs', detail: 'Yabancı ot mücadelesi ve üst gübre.' },
+            { stage: 'Düzenli Sulama', period: 'Haziran - Ağustos', detail: 'Kök gelişimi için yağmurlama/damla sulama.' },
+            { stage: 'Külleme & Cercospora İlacı', period: 'Temmuz - Ağustos', detail: 'Polar şeker oranını korumak için yaprak bakımı.' },
+            { stage: 'Söküm & Fabrika Teslimi', period: 'Eylül - Kasım', detail: 'Kota tamamlama primi için eksiksiz teslim.' }
+          ]
+        },
+        {
+          id: 'domates', name: 'Domates', sub: 'Salçalık Açık Tarla', icon: '🍅',
+          seedKgDa: 0.05, yieldKgDa: 5500, salePriceKg: 4.50, supportTlDa: 310.00, sideIncomeTlDa: 0,
+          costs: { seed: 6500, fertilizer: 5500, pesticide: 4200, fuel: 2800, irrigation: 3500, laborHarvest: 9500, rent: 3000, other: 1500 },
+          tasks: [
+            { stage: 'Damla Sulama & Fide Dikimi', period: 'Nisan - Mayıs', detail: 'Dekara ~2.800 fide dikimi ve can suyu.' },
+            { stage: 'Gübreleme (Fertigasyon)', period: 'Mayıs - Temmuz', detail: 'Damlamadan fosfor ve potasyum takviyesi.' },
+            { stage: 'Tuta & Mildiyö Mücadelesi', period: 'Haziran - Temmuz', detail: 'Düzenli bitki koruma uygulamaları.' },
+            { stage: '1. ve 2. El Hasat', period: 'Temmuz - Ağustos', detail: 'İşçi ekibi veya makineli hasat organizasyonu.' },
+            { stage: 'Fabrika / Hal Teslimi', period: 'Ağustos - Eylül', detail: 'BriX oranı ve fire kesintisi kontrolü.' }
+          ]
+        },
+        {
+          id: 'kekik', name: 'Kekik', sub: 'Denizli / Aromatik', icon: '🪴',
+          seedKgDa: 0.4, yieldKgDa: 150, salePriceKg: 140.00, supportTlDa: 310.00, sideIncomeTlDa: 0,
+          costs: { seed: 1800, fertilizer: 1200, pesticide: 500, fuel: 1300, irrigation: 400, laborHarvest: 4200, rent: 1200, other: 400 },
+          tasks: [
+            { stage: 'Bahar Bakımı & Ara Çapa', period: 'Mart - Nisan', detail: 'Çok yıllık ocakların ot temizliği ve çapalanması.' },
+            { stage: 'Hafif Azot & Potasyum', period: 'Nisan', detail: 'Uçucu yağ oranını düşürmeden dengeli gübreleme.' },
+            { stage: 'Çiçeklenme Başlangıcı Biçimi', period: 'Haziran - Temmuz', detail: 'En yüksek uçucu yağ oranı için tam zamanında biçim.' },
+            { stage: 'Gölgede Kurutma & Savurma', period: 'Temmuz - Ağustos', detail: 'Doğrudan güneş yakmadan temiz kurutma.' },
+            { stage: '2. Biçim / Kışa Hazırlık', period: 'Eylül - Ekim', detail: 'Sonbahar bakımı ve borsa tescilli satış.' }
+          ]
+        },
+        {
+          id: 'ozel', name: 'Özel Ekin', sub: 'Kendim Gir', icon: '✏️',
+          seedKgDa: 10, yieldKgDa: 200, salePriceKg: 40.00, supportTlDa: 310.00, sideIncomeTlDa: 0,
+          costs: { seed: 800, fertilizer: 1200, pesticide: 500, fuel: 1000, irrigation: 500, laborHarvest: 1200, rent: 1000, other: 300 },
+          tasks: [
+            { stage: 'Toprak Hazırlığı & Ekim', period: 'Sezon Başı', detail: 'Kendi ekin türünüze uygun ekim normunu uygulayın.' },
+            { stage: 'Gübreleme & Bakım', period: 'Gelişim Dönemi', detail: 'Bitki besleme ve yabancı ot kontrolü.' },
+            { stage: 'Hasat & Pazarlama', period: 'Sezon Sonu', detail: 'Verim ve satış fiyatını Tarla Defterine işleyin.' }
+          ]
+        }
+      ];
+
+      const STORAGE_KEY = 'tarlahesap_ledger_v1';
+      const TASK_STORAGE_KEY = 'tarlahesap_tasks_v1';
+      let selectedCropId = 'bugday';
+      let expenseMode = 'dekar';
+      let yieldMode = 'toplam';
+      let fieldStatus = 'hasat';
+      let ledgerFilter = 'all';
+      let editingLedgerId = null;
+      let harvestOnlyMode = false;
+      let activeMidOpLedgerId = null;
+      let ledger = [];
+      let completedTasks = {};
+      let pendingModalAction = null;
+      let expenseChart = null;
+      let summaryBarChart = null;
+
+
+      const fmtCurrency = (val) => {
+        const n = Number.isFinite(val) ? val : 0;
+        return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(n) + ' ₺';
+      };
+      const fmtDecimal = (val, digits = 2) => {
+        const n = Number.isFinite(val) ? val : 0;
+        return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+      };
+      const fmtNum = (val, digits = 0) => {
+        const n = Number.isFinite(val) ? val : 0;
+        return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: digits }).format(n);
+      };
+      const numVal = (id) => {
+        const el = document.getElementById(id);
+        const v = parseFloat(el ? el.value : 0);
+        return Number.isFinite(v) && v >= 0 ? v : 0;
+      };
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) ledger = parsed;
+          }
+          const tRaw = localStorage.getItem(TASK_STORAGE_KEY);
+          if (tRaw) completedTasks = JSON.parse(tRaw) || {};
+        } catch (e) {
+          ledger = [];
+          completedTasks = {};
+        }
+      }
+
+      function saveLedger() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ledger)); } catch (e) {}
+        document.getElementById('ledgerBadge').textContent = String(ledger.length);
+      }
+
+      function saveTasks() {
+        try { localStorage.setItem(TASK_STORAGE_KEY, JSON.stringify(completedTasks)); } catch (e) {}
+      }
+
+      function renderCropSelector() {
+        const grid = document.getElementById('cropSelectorGrid');
+        grid.innerHTML = CROPS.map((c) => `
+          <button type="button" data-crop="${c.id}" class="crop-chip ${c.id === selectedCropId ? 'active' : ''} shrink-0 border rounded-xl px-3 py-2 text-left transition flex items-center gap-2">
+            <span class="text-base">${c.icon}</span>
+            <div>
+              <div class="text-xs font-bold leading-tight whitespace-nowrap">${c.name}</div>
+              <div class="text-[10px] opacity-70 whitespace-nowrap">${c.id === 'ozel' ? 'Serbest' : fmtDecimal(c.salePriceKg, 2) + ' ₺/kg'}</div>
+            </div>
+          </button>
+        `).join('');
+
+        grid.querySelectorAll('.crop-chip').forEach((btn) => {
+          btn.addEventListener('click', () => applyCropPreset(btn.dataset.crop));
+        });
+      }
+
+      function applyCropPreset(cropId) {
+        selectedCropId = cropId;
+        const crop = CROPS.find((c) => c.id === cropId) || CROPS[0];
+        document.getElementById('customCropRow').classList.toggle('hidden', cropId !== 'ozel');
+
+        document.getElementById('seedKgDa').value = crop.seedKgDa;
+        const presetArea = Math.max(0.1, numVal('areaDekar'));
+        document.getElementById('yieldKgDa').value = crop.yieldKgDa;
+        document.getElementById('totalYieldInput').value = Math.round(crop.yieldKgDa * presetArea);
+        document.getElementById('salePriceKg').value = crop.salePriceKg;
+        document.getElementById('supportTlDa').value = crop.supportTlDa;
+        document.getElementById('sideIncomeTlDa').value = crop.sideIncomeTlDa;
+
+        const area = Math.max(0.1, numVal('areaDekar'));
+        const mult = expenseMode === 'toplam' ? area : 1;
+        document.getElementById('costSeed').value = Math.round(crop.costs.seed * mult);
+        document.getElementById('costFertilizer').value = Math.round(crop.costs.fertilizer * mult);
+        document.getElementById('costPesticide').value = Math.round(crop.costs.pesticide * mult);
+        document.getElementById('costFuel').value = Math.round(crop.costs.fuel * mult);
+        document.getElementById('costIrrigation').value = Math.round(crop.costs.irrigation * mult);
+        document.getElementById('costLaborHarvest').value = Math.round(crop.costs.laborHarvest * mult);
+        document.getElementById('costRent').value = Math.round(crop.costs.rent * mult);
+        document.getElementById('costOther').value = Math.round(crop.costs.other * mult);
+
+        document.getElementById('qtySeedKg').value = crop.seedKgDa;
+
+        renderCropSelector();
+        renderSeasonTasks();
+        recalculate();
+      }
+
+      function switchExpenseMode(newMode) {
+        if (newMode === expenseMode) return;
+        const area = Math.max(0.1, numVal('areaDekar'));
+        document.querySelectorAll('.cost-input').forEach((inp) => {
+          const val = parseFloat(inp.value) || 0;
+          inp.value = newMode === 'toplam' ? Math.round(val * area) : Math.round((val / area) * 100) / 100;
+        });
+        expenseMode = newMode;
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === newMode);
+          b.classList.toggle('text-slate-600', b.dataset.mode !== newMode);
+        });
+        document.querySelectorAll('.unit-tag').forEach((el) => {
+          el.textContent = newMode === 'dekar' ? '(TL/da)' : '(Toplam TL)';
+        });
+        recalculate();
+      }
+
+      function switchYieldMode(newMode) {
+        if (newMode === yieldMode) return;
+        const area = Math.max(0.1, numVal('areaDekar'));
+        if (newMode === 'toplam') {
+          const yDa = numVal('yieldKgDa');
+          document.getElementById('totalYieldInput').value = Math.round(yDa * area);
+          document.getElementById('yieldToplamWrap').classList.remove('hidden');
+          document.getElementById('yieldDekarWrap').classList.add('hidden');
+        } else {
+          const tot = numVal('totalYieldInput');
+          document.getElementById('yieldKgDa').value = Math.round((tot / area) * 10) / 10;
+          document.getElementById('yieldToplamWrap').classList.add('hidden');
+          document.getElementById('yieldDekarWrap').classList.remove('hidden');
+        }
+        yieldMode = newMode;
+        document.querySelectorAll('.yield-mode-btn').forEach((b) => {
+          const act = b.dataset.yieldMode === newMode;
+          b.classList.toggle('active', act);
+          b.classList.toggle('bg-white', act);
+          b.classList.toggle('text-slate-900', act);
+          b.classList.toggle('shadow-xs', act);
+          b.classList.toggle('text-emerald-900', !act);
+        });
+        recalculate();
+      }
+
+      function switchFieldStatus(newStatus) {
+        fieldStatus = newStatus;
+        const isEkim = newStatus === 'ekimde';
+        document.getElementById('harvestDateWrap').classList.toggle('hidden', isEkim);
+        document.getElementById('yieldMethodBar').classList.toggle('hidden', isEkim);
+        document.getElementById('harvestYieldBox').classList.toggle('hidden', isEkim);
+        document.getElementById('plantingPendingNote').classList.toggle('hidden', !isEkim);
+        document.getElementById('harvestSaleSection').classList.toggle('hidden', isEkim);
+        document.getElementById('harvestExpensesGroup').classList.toggle('hidden', isEkim);
+        document.getElementById('harvestExpensesPendingNote').classList.toggle('hidden', !isEkim);
+
+        document.querySelectorAll('.status-mode-btn').forEach((b) => {
+          const act = b.dataset.statusMode === newStatus;
+          b.classList.toggle('active', act);
+          b.classList.toggle('bg-white', act);
+          b.classList.toggle('text-slate-900', act);
+          b.classList.toggle('shadow-xs', act);
+          b.classList.toggle('text-slate-700', !act);
+        });
+        recalculate();
+      }
+
+      function setHarvestOnlyUI(enabled, item) {
+        harvestOnlyMode = enabled;
+        document.getElementById('priorCostSummaryBanner').classList.toggle('hidden', !enabled);
+        document.getElementById('plantingFieldsGroup').classList.toggle('hidden', enabled);
+        document.getElementById('plantingSeedInputBox').classList.toggle('hidden', enabled);
+        document.getElementById('plantingExpensesGroup').classList.toggle('hidden', enabled);
+        document.getElementById('cropBarCard').classList.toggle('hidden', enabled);
+        if (enabled && item) {
+          const priorCost = (item.costsTotal.seed || 0) + (item.costsTotal.fertilizer || 0) + (item.costsTotal.pesticide || 0) + (item.costsTotal.fuel || 0) + (item.costsTotal.irrigation || 0);
+          document.getElementById('priorSummaryTitle').textContent = `${item.fieldName} · ${item.cropLabel} · ${fmtNum(item.area, 1)} da`;
+          document.getElementById('priorSummaryDetail').textContent = `Ekim + Sezon İçi Maliyet: ${fmtCurrency(priorCost)} · Atılan Tohum: ${fmtNum(item.totalSeedKg, 1)} kg`;
+        }
+      }
+
+      function setEditingMode(id) {
+        editingLedgerId = id;
+        const cancelBtn = document.getElementById('cancelEditBtn');
+        const saveTxt = document.getElementById('saveToLedgerText');
+        if (id) {
+          cancelBtn.classList.remove('hidden');
+          saveTxt.textContent = 'Kaydı Güncelle';
+        } else {
+          cancelBtn.classList.add('hidden');
+          saveTxt.textContent = 'Tarla Defterine Kaydet';
+          setHarvestOnlyUI(false, null);
+        }
+      }
+
+      function getCurrentCalculation() {
+        const crop = CROPS.find((c) => c.id === selectedCropId) || CROPS[0];
+        const cropLabel = selectedCropId === 'ozel'
+          ? (document.getElementById('customCropName').value.trim() || 'Özel Ekin')
+          : `${crop.name} (${crop.sub})`;
+
+        const area = Math.max(0.1, numVal('areaDekar'));
+        const seedKgDa = numVal('seedKgDa');
+        const plantingDate = document.getElementById('plantingDate').value || '';
+        const harvestDate = fieldStatus === 'hasat' ? (document.getElementById('harvestDate').value || '') : '';
+        const yieldKgDa = fieldStatus === 'ekimde' ? 0 : (yieldMode === 'toplam'
+          ? (numVal('totalYieldInput') / area)
+          : numVal('yieldKgDa'));
+        const salePriceKg = numVal('salePriceKg');
+        const supportTlDa = numVal('supportTlDa');
+        const sideIncomeTlDa = numVal('sideIncomeTlDa');
+        const financeRate = numVal('financeRateSlider');
+
+        const multToTotal = expenseMode === 'dekar' ? area : 1;
+        const costsTotal = {
+          seed: numVal('costSeed') * multToTotal,
+          fertilizer: numVal('costFertilizer') * multToTotal,
+          pesticide: numVal('costPesticide') * multToTotal,
+          fuel: numVal('costFuel') * multToTotal,
+          irrigation: numVal('costIrrigation') * multToTotal,
+          laborHarvest: fieldStatus === 'ekimde' ? 0 : numVal('costLaborHarvest') * multToTotal,
+          rent: fieldStatus === 'ekimde' ? 0 : numVal('costRent') * multToTotal,
+          other: fieldStatus === 'ekimde' ? 0 : numVal('costOther') * multToTotal
+        };
+
+        const baseCost = Object.values(costsTotal).reduce((a, b) => a + b, 0);
+        const totalCost = baseCost * (1 + financeRate / 100);
+        const costPerDa = totalCost / area;
+        const totalSeedKg = seedKgDa * area;
+        const totalYieldKg = yieldKgDa * area;
+        const unitCostKg = totalYieldKg > 0 ? totalCost / totalYieldKg : 0;
+        const seedMultiplier = totalSeedKg > 0 ? totalYieldKg / totalSeedKg : 0;
+
+        const stopajPct = parseFloat(document.getElementById('stopajRate')?.value || '0') || 0;
+        const firePct = numVal('fireRate');
+        const bagkurPct = document.getElementById('bagkurCheck')?.checked ? 2 : 0;
+
+        const grossProductRevenue = totalYieldKg * salePriceKg;
+        const afterFireRevenue = grossProductRevenue * Math.max(0, 1 - firePct / 100);
+        const taxAndSgkDeduction = afterFireRevenue * ((stopajPct + bagkurPct) / 100);
+        const fireDeduction = grossProductRevenue - afterFireRevenue;
+        const totalDeductions = fireDeduction + taxAndSgkDeduction;
+        const productRevenue = afterFireRevenue - taxAndSgkDeduction;
+
+        const supportRevenue = supportTlDa * area;
+        const sideRevenue = sideIncomeTlDa * area;
+        const totalRevenue = productRevenue + supportRevenue + sideRevenue;
+
+        const netProfit = totalRevenue - totalCost;
+        const netProfitPerDa = netProfit / area;
+        const profitPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+        const marginPct = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+
+        const breakEvenYieldDa = salePriceKg > 0 ? Math.max(0, (costPerDa - supportTlDa - sideIncomeTlDa) / salePriceKg) : 0;
+        const breakEvenPriceKg = yieldKgDa > 0 ? Math.max(0, (costPerDa - supportTlDa - sideIncomeTlDa) / yieldKgDa) : 0;
+
+        return {
+          cropId: selectedCropId, fieldStatus, plantingDate, harvestDate,
+          cropLabel,
+          fieldName: document.getElementById('fieldName').value.trim() || 'İsimsiz Tarla',
+          seasonName: document.getElementById('seasonName').value.trim() || '2026',
+          area, seedKgDa, yieldKgDa, salePriceKg, supportTlDa, sideIncomeTlDa, financeRate,
+          totalSeedKg, totalYieldKg, costsTotal, baseCost, totalCost, costPerDa,
+          unitCostKg, seedMultiplier, totalDeductions, totalRevenue, netProfit, netProfitPerDa,
+          profitPct, marginPct, breakEvenYieldDa, breakEvenPriceKg
+        };
+      }
+
+      function recalculate() {
+        const d = getCurrentCalculation();
+
+        document.getElementById('financeRateLabel').textContent = d.financeRate === 0 ? '%0 (Peşin)' : `+%${d.financeRate} (+${fmtCurrency(d.totalCost - d.baseCost)})`;
+        document.getElementById('totalSeedKgLabel').textContent = `${fmtNum(d.totalSeedKg, 1)} kg`;
+        document.getElementById('totalYieldKgLabel').textContent = `${fmtNum(d.totalYieldKg, 0)} kg (${fmtDecimal(d.totalYieldKg / 1000, 2)} ton)`;
+        document.getElementById('derivedYieldDaLabel').textContent = `${fmtDecimal(d.yieldKgDa, 1)} kg/da (${fmtDecimal(d.totalYieldKg / 1000, 2)} ton)`;
+
+        if (d.fieldStatus === 'ekimde') {
+          document.getElementById('heroSubtitle').textContent = `🌱 EKİMDE · ${d.cropLabel} · ${fmtNum(d.area, 1)} Dekar`;
+          document.getElementById('netProfitDisplay').textContent = fmtCurrency(d.totalCost);
+          document.getElementById('netProfitPerDaDisplay').textContent = `Şu ana kadar yapılan maliyet (Dekar: ${fmtCurrency(d.costPerDa)}/da)`;
+          document.getElementById('profitPctBadge').textContent = 'Hasat Bekliyor';
+          document.getElementById('marginPctLabel').textContent = d.plantingDate ? `Ekim: ${d.plantingDate}` : 'Ekim aşaması';
+        } else {
+          document.getElementById('heroSubtitle').textContent = `🌾 HASAT EDİLDİ · ${d.cropLabel} · ${fmtNum(d.area, 1)} Dekar`;
+          document.getElementById('netProfitDisplay').textContent = fmtCurrency(d.netProfit);
+          document.getElementById('netProfitPerDaDisplay').textContent = `Dekar başına ${fmtCurrency(d.netProfitPerDa)} ${d.netProfit >= 0 ? 'net kâr' : 'net zarar'}`;
+          document.getElementById('profitPctBadge').textContent = `${d.profitPct >= 0 ? '+' : ''}%${fmtDecimal(d.profitPct, 1)} Kâr`;
+          document.getElementById('marginPctLabel').textContent = `Gelir Marjı: %${fmtDecimal(d.marginPct, 1)}`;
+        }
+        document.getElementById('totalRevenueDisplay').textContent = fmtCurrency(d.totalRevenue);
+        document.getElementById('totalCostDisplay').textContent = fmtCurrency(d.totalCost);
+        document.getElementById('deductionSummaryBadge').textContent = d.totalDeductions > 0 ? `Kesinti: -${fmtCurrency(d.totalDeductions)}` : 'Kesinti: 0 ₺';
+
+        const badge = document.getElementById('profitPctBadge');
+        if (d.netProfit >= 0) {
+          badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        } else {
+          badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30';
+        }
+
+        document.getElementById('seedMultiplierDisplay').textContent = d.seedMultiplier > 0 ? `1 : ${fmtDecimal(d.seedMultiplier, 1)}` : '—';
+        document.getElementById('seedMultiplierSub').textContent = d.seedMultiplier > 0 ? `1 kg tohumdan ${fmtDecimal(d.seedMultiplier, 1)} kg ürün` : 'Tohum miktarı girin';
+        document.getElementById('unitCostDisplay').textContent = `${fmtDecimal(d.unitCostKg, 2)} ₺/kg`;
+        document.getElementById('costPerDaDisplay').textContent = `Dekar: ${fmtCurrency(d.costPerDa)}/da`;
+        document.getElementById('breakEvenYieldDisplay').textContent = `${fmtNum(d.breakEvenYieldDa, 0)} kg/da`;
+        document.getElementById('breakEvenPriceDisplay').textContent = `${fmtDecimal(d.breakEvenPriceKg, 2)} ₺/kg`;
+
+        // Target Profit Simulator
+        const targetPct = numVal('targetProfitSlider');
+        document.getElementById('targetProfitLabel').textContent = `%${targetPct} Kâr`;
+        const targetRevenueNeeded = d.totalCost * (1 + targetPct / 100);
+        const nonProductRev = (d.supportTlDa + d.sideIncomeTlDa) * d.area;
+        const neededFromProduct = Math.max(0, targetRevenueNeeded - nonProductRev);
+        const reqPrice = d.totalYieldKg > 0 ? neededFromProduct / d.totalYieldKg : 0;
+        const reqYieldDa = d.salePriceKg > 0 ? (neededFromProduct / d.area) / d.salePriceKg : 0;
+        document.getElementById('targetSimulatorText').innerHTML =
+          `%${targetPct} kâr (${fmtCurrency(d.totalCost * (targetPct / 100))} net) için ürünü en az <strong>${fmtDecimal(reqPrice, 2)} ₺/kg</strong>'dan satmalı veya <strong>${fmtNum(reqYieldDa, 0)} kg/da</strong> verim almalısınız.`;
+
+        updateCalcCharts(d);
+        renderSensitivityMatrix(d);
+      }
+
+      function updateCalcCharts(d) {
+        const expCtx = document.getElementById('expenseChart').getContext('2d');
+        const labels = ['Tohum', 'Gübre', 'İlaç', 'Mazot', 'Sulama', 'İşçilik/Hasat', 'Kira', 'Diğer'];
+        const values = [
+          d.costsTotal.seed, d.costsTotal.fertilizer, d.costsTotal.pesticide, d.costsTotal.fuel,
+          d.costsTotal.irrigation, d.costsTotal.laborHarvest, d.costsTotal.rent, d.costsTotal.other
+        ];
+        const colors = ['#10b981', '#84cc16', '#f59e0b', '#f97316', '#0ea5e9', '#6366f1', '#ec4899', '#94a3b8'];
+
+        if (expenseChart) {
+          expenseChart.data.datasets[0].data = values;
+          expenseChart.update();
+        } else {
+          expenseChart = new Chart(expCtx, {
+            type: 'doughnut',
+            data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: '#ffffff' }] },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '68%',
+              plugins: {
+                legend: { position: 'right', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } },
+                tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtCurrency(ctx.raw)}` } }
+              }
+            }
+          });
+        }
+
+        const barCtx = document.getElementById('summaryBarChart').getContext('2d');
+        const barData = [d.totalCost, d.totalRevenue, d.netProfit];
+        const barColors = ['#f43f5e', '#10b981', d.netProfit >= 0 ? '#0f172a' : '#9f1239'];
+        if (summaryBarChart) {
+          summaryBarChart.data.datasets[0].data = barData;
+          summaryBarChart.data.datasets[0].backgroundColor = barColors;
+          summaryBarChart.update();
+        } else {
+          summaryBarChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+              labels: ['Maliyet', 'Gelir', 'Net Kâr'],
+              datasets: [{ label: 'Tutar', data: barData, backgroundColor: barColors, borderRadius: 8, barThickness: 32 }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: (ctx) => fmtCurrency(ctx.raw) } }
+              },
+              scales: {
+                x: { grid: { display: false } },
+                y: { border: { display: false }, ticks: { callback: (v) => fmtNum(v) + ' ₺', font: { size: 10 } } }
+              }
+            }
+          });
+        }
+      }
+
+      // Season Tasks
+      function renderSeasonTasks() {
+        const crop = CROPS.find((c) => c.id === selectedCropId) || CROPS[0];
+        document.getElementById('calendarCropLabel').textContent = `${crop.name} (${crop.sub})`;
+        const tasks = crop.tasks || [];
+        let doneCount = 0;
+        const container = document.getElementById('seasonTasksList');
+
+        container.innerHTML = tasks.map((t, idx) => {
+          const key = `${crop.id}_${idx}`;
+          const checked = !!completedTasks[key];
+          if (checked) doneCount++;
+          return `
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border ${checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50/60 border-slate-200/80'} cursor-pointer transition hover:bg-slate-50">
+              <input type="checkbox" data-task-key="${key}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-bold ${checked ? 'line-through text-slate-500' : 'text-slate-900'}">${t.stage}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">${t.period}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">${t.detail}</p>
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        document.getElementById('calendarProgressText').textContent = `${doneCount} / ${tasks.length} aşama tamamlandı`;
+
+        container.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            completedTasks[cb.dataset.taskKey] = cb.checked;
+            saveTasks();
+            renderSeasonTasks();
+          });
+        });
+      }
+
+      // Ledger
+      function renderLedger() {
+        const query = (document.getElementById('ledgerSearch').value || '').toLowerCase();
+        const filtered = ledger.filter((item) => {
+          const st = item.fieldStatus || 'hasat';
+          const matchStatus = ledgerFilter === 'all' || st === ledgerFilter;
+          const matchQ = item.fieldName.toLowerCase().includes(query) ||
+            item.cropLabel.toLowerCase().includes(query) ||
+            item.seasonName.toLowerCase().includes(query);
+          return matchStatus && matchQ;
+        });
+
+        let sumArea = 0, sumSeed = 0, sumYield = 0, sumCost = 0, sumRev = 0;
+        ledger.forEach((it) => {
+          sumArea += it.area;
+          sumSeed += it.totalSeedKg;
+          sumYield += it.totalYieldKg;
+          sumCost += it.totalCost;
+          sumRev += it.totalRevenue;
+        });
+        const sumNet = sumRev - sumCost;
+        const sumPct = sumCost > 0 ? (sumNet / sumCost) * 100 : 0;
+
+        document.getElementById('ledgerTotalArea').textContent = `${fmtNum(sumArea, 1)} da`;
+        document.getElementById('ledgerTotalSeedYield').textContent = `${fmtNum(sumSeed, 0)} kg → ${fmtNum(sumYield, 0)} kg`;
+        document.getElementById('ledgerTotalCost').textContent = fmtCurrency(sumCost);
+        document.getElementById('ledgerTotalRevenue').textContent = fmtCurrency(sumRev);
+        document.getElementById('ledgerTotalNet').textContent = `${fmtCurrency(sumNet)} (${sumPct >= 0 ? '+' : ''}%${fmtDecimal(sumPct, 1)})`;
+        document.getElementById('ledgerCountText').textContent = `${filtered.length} kayıt`;
+
+        const tbody = document.getElementById('ledgerTableBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-10 text-center text-slate-400 text-xs">Henüz kayıt yok. Hesaplayıcıdan ekleyin veya "Örnek Çiftlik Yükle" butonunu kullanın.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((it) => {
+          const isEkim = it.fieldStatus === 'ekimde';
+          const isPos = it.netProfit >= 0;
+          const dateLine = isEkim
+            ? (it.plantingDate ? `Ekim: ${it.plantingDate}` : it.seasonName)
+            : (it.plantingDate && it.harvestDate ? `${it.plantingDate} → ${it.harvestDate}` : it.seasonName);
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-slate-900">${escapeHtml(it.fieldName)}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md ${isEkim ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${isEkim ? '🌱 Ekimde' : '🌾 Hasat'}</span>
+                </div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(dateLine)}</div>
+              </td>
+              <td class="px-4 py-3 font-medium text-slate-700">${escapeHtml(it.cropLabel)}</td>
+              <td class="px-4 py-3 text-right font-medium">${fmtNum(it.area, 1)} da</td>
+              <td class="px-4 py-3 text-right">${fmtNum(it.totalSeedKg, 1)}</td>
+              <td class="px-4 py-3 text-right font-semibold">${isEkim ? '<span class="text-slate-400">—</span>' : fmtNum(it.totalYieldKg, 0)}</td>
+              <td class="px-4 py-3 text-right text-rose-600 font-medium">${fmtCurrency(it.totalCost)}</td>
+              <td class="px-4 py-3 text-right text-emerald-600 font-medium">${isEkim ? '<span class="text-slate-400">Bekliyor</span>' : fmtCurrency(it.totalRevenue)}</td>
+              <td class="px-4 py-3 text-right">
+                ${isEkim
+                  ? '<span class="text-xs text-amber-600 font-semibold">Hasat Girilmedi</span>'
+                  : `<div class="font-bold ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${fmtCurrency(it.netProfit)}</div><div class="text-[11px] ${isPos ? 'text-emerald-500' : 'text-rose-500'}">${isPos ? '+' : ''}%${fmtDecimal(it.profitPct, 1)}</div>`
+                }
+              </td>
+              <td class="px-4 py-3 text-center">
+                <div class="inline-flex items-center gap-1">
+                  ${isEkim
+                    ? `<button type="button" data-midop-id="${it.id}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold transition">+ İşlem</button>
+                       <button type="button" data-harvest-id="${it.id}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">Hasat Gir</button>`
+                    : `<button type="button" data-load-id="${it.id}" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100" title="Düzenle"><i data-lucide="edit-3" class="w-4 h-4"></i></button>`
+                  }
+                  <button type="button" data-del-id="${it.id}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+
+        tbody.querySelectorAll('[data-load-id]').forEach((b) => b.addEventListener('click', () => loadItemToCalculator(b.dataset.loadId, false)));
+        tbody.querySelectorAll('[data-harvest-id]').forEach((b) => b.addEventListener('click', () => loadItemToCalculator(b.dataset.harvestId, true)));
+        tbody.querySelectorAll('[data-midop-id]').forEach((b) => b.addEventListener('click', () => openMidOpModal(b.dataset.midopId)));
+        tbody.querySelectorAll('[data-del-id]').forEach((b) => {
+          b.addEventListener('click', () => {
+            openConfirmModal('Kaydı Sil', 'Bu tarla kaydını defterden silmek istiyor musunuz?', () => {
+              ledger = ledger.filter((x) => x.id !== b.dataset.delId);
+              saveLedger();
+              renderLedger();
+              showToast('Kayıt silindi.');
+            });
+          });
+        });
+      }
+
+      function loadItemToCalculator(id, forceHarvest = false) {
+        const it = ledger.find((x) => x.id === id);
+        if (!it) return;
+        selectedCropId = it.cropId || 'ozel';
+        document.getElementById('customCropRow').classList.toggle('hidden', selectedCropId !== 'ozel');
+        if (selectedCropId === 'ozel') document.getElementById('customCropName').value = it.cropLabel;
+        document.getElementById('fieldName').value = it.fieldName;
+        document.getElementById('seasonName').value = it.seasonName;
+        document.getElementById('areaDekar').value = it.area;
+        document.getElementById('seedKgDa').value = it.seedKgDa;
+        document.getElementById('yieldKgDa').value = it.yieldKgDa;
+        document.getElementById('totalYieldInput').value = Math.round(it.totalYieldKg);
+        document.getElementById('salePriceKg').value = it.salePriceKg;
+        document.getElementById('supportTlDa').value = it.supportTlDa;
+        document.getElementById('sideIncomeTlDa').value = it.sideIncomeTlDa;
+        document.getElementById('financeRateSlider').value = it.financeRate || 0;
+
+        const div = expenseMode === 'dekar' ? it.area : 1;
+        document.getElementById('costSeed').value = Math.round((it.costsTotal.seed / div) * 100) / 100;
+        document.getElementById('costFertilizer').value = Math.round((it.costsTotal.fertilizer / div) * 100) / 100;
+        document.getElementById('costPesticide').value = Math.round((it.costsTotal.pesticide / div) * 100) / 100;
+        document.getElementById('costFuel').value = Math.round((it.costsTotal.fuel / div) * 100) / 100;
+        document.getElementById('costIrrigation').value = Math.round((it.costsTotal.irrigation / div) * 100) / 100;
+        document.getElementById('costLaborHarvest').value = Math.round((it.costsTotal.laborHarvest / div) * 100) / 100;
+        document.getElementById('costRent').value = Math.round((it.costsTotal.rent / div) * 100) / 100;
+        document.getElementById('costOther').value = Math.round((it.costsTotal.other / div) * 100) / 100;
+
+        if (it.plantingDate) document.getElementById('plantingDate').value = it.plantingDate;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        document.getElementById('harvestDate').value = forceHarvest ? todayIso : (it.harvestDate || todayIso);
+        if (forceHarvest) {
+          const cropPreset = CROPS.find((c) => c.id === selectedCropId) || CROPS[0];
+          if (!it.totalYieldKg) {
+            document.getElementById('yieldKgDa').value = cropPreset.yieldKgDa;
+            document.getElementById('totalYieldInput').value = Math.round(cropPreset.yieldKgDa * it.area);
+          }
+          const m = expenseMode === 'toplam' ? it.area : 1;
+          if (!it.costsTotal.laborHarvest) document.getElementById('costLaborHarvest').value = Math.round(cropPreset.costs.laborHarvest * m);
+          if (!it.costsTotal.rent) document.getElementById('costRent').value = Math.round(cropPreset.costs.rent * m);
+          if (!it.costsTotal.other) document.getElementById('costOther').value = Math.round(cropPreset.costs.other * m);
+        }
+        setEditingMode(it.id);
+        setHarvestOnlyUI(forceHarvest, it);
+        renderCropSelector();
+        renderSeasonTasks();
+        switchFieldStatus(forceHarvest ? 'hasat' : (it.fieldStatus || 'hasat'));
+        switchTab('hesaplayici');
+        showToast(forceHarvest ? `${it.fieldName} için hasat bilgilerini girip "Kaydı Güncelle"ye basın.` : `${it.fieldName} yüklendi.`);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderSensitivityMatrix(d) {
+        document.getElementById('matrixCropLabel').textContent = d.cropLabel;
+        document.getElementById('matrixAreaLabel').textContent = `${fmtNum(d.area, 1)} da`;
+
+        const steps = [-0.20, -0.10, 0, 0.10, 0.20];
+        let html = '<thead><tr class="bg-slate-100 text-slate-700"><th class="p-3 border border-slate-200 text-left">Verim ↓ / Fiyat →</th>';
+        steps.forEach((ps) => {
+          const p = d.salePriceKg * (1 + ps);
+          const lbl = ps === 0 ? 'Mevcut' : (ps > 0 ? `+${ps * 100}%` : `${ps * 100}%`);
+          html += `<th class="p-3 border border-slate-200">${lbl}<div class="text-[11px] font-normal text-slate-500">${fmtDecimal(p, 2)} ₺/kg</div></th>`;
+        });
+        html += '</tr></thead><tbody>';
+
+        steps.forEach((ys) => {
+          const yDa = d.yieldKgDa * (1 + ys);
+          const lbl = ys === 0 ? 'Mevcut' : (ys > 0 ? `+${ys * 100}%` : `${ys * 100}%`);
+          html += `<tr><th class="p-3 border border-slate-200 bg-slate-50 text-left text-slate-700">${lbl}<div class="text-[11px] font-normal text-slate-500">${fmtNum(yDa, 0)} kg/da</div></th>`;
+          steps.forEach((ps) => {
+            const p = d.salePriceKg * (1 + ps);
+            const rev = (yDa * d.area * p) + (d.supportTlDa * d.area) + (d.sideIncomeTlDa * d.area);
+            const net = rev - d.totalCost;
+            const pct = d.totalCost > 0 ? (net / d.totalCost) * 100 : 0;
+            const isCenter = ys === 0 && ps === 0;
+            let bg = net >= 0 ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900';
+            if (isCenter) bg = net >= 0 ? 'bg-emerald-200 text-emerald-950 ring-2 ring-emerald-700' : 'bg-rose-200 text-rose-950 ring-2 ring-rose-700';
+            html += `<td class="p-3 border border-slate-200 ${bg}"><div class="font-bold">${fmtCurrency(net)}</div><div class="text-[11px] opacity-80">${pct >= 0 ? '+' : ''}%${fmtDecimal(pct, 1)}</div></td>`;
+          });
+          html += '</tr>';
+        });
+        html += '</tbody>';
+        document.getElementById('sensitivityTable').innerHTML = html;
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalMessage').textContent = message;
+        pendingModalAction = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function openMidOpModal(id) {
+        const it = ledger.find((x) => x.id === id);
+        if (!it) return;
+        activeMidOpLedgerId = id;
+        document.getElementById('midOpFieldSubtitle').textContent = `${it.fieldName} (${it.cropLabel}) · ${fmtNum(it.area, 1)} da · Mevcut Masraf: ${fmtCurrency(it.totalCost)}`;
+        document.getElementById('midOpDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('midOpNote').value = '';
+        document.getElementById('midOpAmount').value = '';
+        renderMidOpHistory(it);
+        document.getElementById('midOpModal').classList.remove('hidden');
+      }
+
+      function renderMidOpHistory(it) {
+        const box = document.getElementById('midOpHistoryBox');
+        const ops = it.operations || [];
+        if (ops.length === 0) {
+          box.innerHTML = '<p class="text-slate-400 text-[11px]">Henüz ek sezon içi işlem kaydı yok.</p>';
+          return;
+        }
+        box.innerHTML = ops.map((op) => `
+          <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70">
+            <div>
+              <span class="font-semibold text-slate-800">${escapeHtml(op.note || op.categoryLabel)}</span>
+              <span class="text-[10px] text-slate-400 ml-1">${escapeHtml(op.date)}</span>
+            </div>
+            <span class="font-bold text-rose-600">+${fmtCurrency(op.amount)}</span>
+          </div>
+        `).join('');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        pendingModalAction = null;
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('tab-' + tabId).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tabId);
+        });
+        if (tabId === 'defter') renderLedger();
+        if (tabId === 'takvim') renderSeasonTasks();
+      }
+
+      const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        saveLedger();
+        renderCropSelector();
+        applyCropPreset('bugday');
+        renderLedger();
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchTab(btn.dataset.tab);
+            document.getElementById('mobileNavDrawer').classList.add('hidden');
+          });
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+          document.getElementById('mobileNavDrawer').classList.toggle('hidden');
+        });
+
+        document.getElementById('toggleRefBtn').addEventListener('click', () => {
+          document.getElementById('refDrawer').classList.toggle('hidden');
+        });
+
+        document.getElementById('toggleQtyHelperBtn').addEventListener('click', () => {
+          document.getElementById('inputHelperPanel').classList.toggle('hidden');
+        });
+
+        document.getElementById('applyQtyHelperBtn').addEventListener('click', () => {
+          const area = Math.max(0.1, numVal('areaDekar'));
+          const mult = expenseMode === 'toplam' ? area : 1;
+          const fuelDa = numVal('qtyFuelLt') * numVal('qtyFuelPrice');
+          const fertDa = numVal('qtyFertKg') * numVal('qtyFertPrice');
+          const seedKg = numVal('qtySeedKg');
+          const seedDa = seedKg * numVal('qtySeedPrice');
+
+          document.getElementById('costFuel').value = Math.round(fuelDa * mult);
+          document.getElementById('costFertilizer').value = Math.round(fertDa * mult);
+          document.getElementById('costSeed').value = Math.round(seedDa * mult);
+          document.getElementById('seedKgDa').value = seedKg;
+          recalculate();
+          showToast('Miktar bazlı tutarlar giderlere aktarıldı.');
+        });
+
+        document.getElementById('printReportBtn').addEventListener('click', () => {
+          window.print();
+        });
+
+        document.getElementById('stopajRate').addEventListener('change', recalculate);
+        document.getElementById('bagkurCheck').addEventListener('change', recalculate);
+
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+
+        const closeHomeModal = () => document.getElementById('homeScreenModal').classList.add('hidden');
+        document.getElementById('closeHomeModalBtn').addEventListener('click', closeHomeModal);
+        document.getElementById('okHomeModalBtn').addEventListener('click', closeHomeModal);
+
+        document.getElementById('addToHomeBtn').addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+          } else {
+            document.getElementById('homeScreenModal').classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('saveHtmlFromModalBtn').addEventListener('click', () => {
+          const blob = new Blob([PRISTINE_HTML], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'TarlaHesap_2026.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('TarlaHesap_2026.html cihazınıza kaydedildi!');
+        });
+
+        document.querySelectorAll('.mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchExpenseMode(btn.dataset.mode));
+        });
+
+        document.querySelectorAll('.yield-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchYieldMode(btn.dataset.yieldMode));
+        });
+
+        document.querySelectorAll('.status-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchFieldStatus(btn.dataset.statusMode));
+        });
+
+        document.querySelectorAll('.ledger-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            ledgerFilter = btn.dataset.ledgerFilter;
+            document.querySelectorAll('.ledger-filter-btn').forEach((b) => {
+              const act = b.dataset.ledgerFilter === ledgerFilter;
+              b.classList.toggle('active', act);
+              b.classList.toggle('bg-white', act);
+              b.classList.toggle('text-slate-900', act);
+              b.classList.toggle('shadow-xs', act);
+              b.classList.toggle('text-slate-600', !act);
+            });
+            renderLedger();
+          });
+        });
+
+        document.getElementById('plantingDate').addEventListener('change', recalculate);
+        document.getElementById('harvestDate').addEventListener('change', recalculate);
+
+        ['fieldName', 'seasonName', 'areaDekar', 'customCropName', 'seedKgDa', 'yieldKgDa', 'totalYieldInput', 'salePriceKg', 'supportTlDa', 'sideIncomeTlDa',
+          'costSeed', 'costFertilizer', 'costPesticide', 'costFuel', 'costIrrigation', 'costLaborHarvest', 'costRent', 'costOther',
+          'financeRateSlider', 'targetProfitSlider', 'fireRate']
+          .forEach((id) => {
+            document.getElementById(id).addEventListener('input', recalculate);
+          });
+
+        document.getElementById('resetCropBtn').addEventListener('click', () => {
+          document.getElementById('financeRateSlider').value = 0;
+          applyCropPreset(selectedCropId);
+          showToast('2026 şablon değerleri geri yüklendi.');
+        });
+
+        document.getElementById('showAllPlantingBtn').addEventListener('click', () => {
+          setHarvestOnlyUI(false, null);
+        });
+
+        const closeMidOp = () => document.getElementById('midOpModal').classList.add('hidden');
+        document.getElementById('closeMidOpBtn').addEventListener('click', closeMidOp);
+        document.getElementById('cancelMidOpBtn').addEventListener('click', closeMidOp);
+
+        document.getElementById('saveMidOpBtn').addEventListener('click', () => {
+          const it = ledger.find((x) => x.id === activeMidOpLedgerId);
+          if (!it) return;
+          const amount = parseFloat(document.getElementById('midOpAmount').value) || 0;
+          if (amount <= 0) { showToast('Geçerli bir tutar girin.'); return; }
+          const catEl = document.getElementById('midOpCategory');
+          const cat = catEl.value;
+          const catLabel = catEl.options[catEl.selectedIndex].text;
+          const date = document.getElementById('midOpDate').value || new Date().toISOString().slice(0, 10);
+          const note = document.getElementById('midOpNote').value.trim();
+
+          it.costsTotal[cat] = (it.costsTotal[cat] || 0) + amount;
+          it.baseCost = Object.values(it.costsTotal).reduce((a, b) => a + b, 0);
+          it.totalCost = it.baseCost * (1 + (it.financeRate || 0) / 100);
+          it.costPerDa = it.totalCost / it.area;
+          it.netProfit = it.totalRevenue - it.totalCost;
+          it.netProfitPerDa = it.netProfit / it.area;
+          if (!Array.isArray(it.operations)) it.operations = [];
+          it.operations.unshift({ date, category: cat, categoryLabel: catLabel, note, amount });
+
+          saveLedger();
+          renderLedger();
+          openMidOpModal(it.id);
+          showToast(`+${fmtCurrency(amount)} masraf ${it.fieldName} kaydına eklendi!`);
+        });
+
+        document.getElementById('cancelEditBtn').addEventListener('click', () => {
+          setEditingMode(null);
+          showToast('Düzenleme iptal edildi.');
+        });
+
+        document.getElementById('saveToLedgerBtn').addEventListener('click', () => {
+          const d = getCurrentCalculation();
+          if (editingLedgerId) {
+            const idx = ledger.findIndex((x) => x.id === editingLedgerId);
+            if (idx !== -1) {
+              ledger[idx] = { ...d, id: editingLedgerId };
+              saveLedger();
+              renderLedger();
+              setEditingMode(null);
+              showToast(`${d.fieldName} kaydı güncellendi!`);
+              return;
+            }
+          }
+          const entry = { ...d, id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) };
+          ledger.unshift(entry);
+          saveLedger();
+          renderLedger();
+          showToast(`${d.fieldName} (${d.fieldStatus === 'ekimde' ? 'Ekimde' : 'Hasat Edildi'}) kaydedildi!`);
+        });
+
+        document.getElementById('ledgerSearch').addEventListener('input', renderLedger);
+        document.getElementById('goToCalcBtn').addEventListener('click', () => switchTab('hesaplayici'));
+
+        document.getElementById('loadSampleFarmBtn').addEventListener('click', () => {
+          const sampleDefs = [
+            { cropId: 'bugday', fieldName: 'Kıraç Tarla (Parsel 1)', seasonName: '2026-27 Sezonu', area: 35, seedKgDa: 20, yieldKgDa: 0, fieldStatus: 'ekimde', plantingDate: '2026-10-18', harvestDate: '' },
+            { cropId: 'kekik', fieldName: 'Yayla Mevkii', seasonName: '2026 Sezonu', area: 12, seedKgDa: 0.4, yieldKgDa: 165, fieldStatus: 'hasat', plantingDate: '2026-03-10', harvestDate: '2026-07-15' },
+            { cropId: 'misir', fieldName: 'Dere Kenarı Sulu', seasonName: '2026 Sezonu', area: 25, seedKgDa: 2.5, yieldKgDa: 1100, fieldStatus: 'hasat', plantingDate: '2026-04-20', harvestDate: '2026-09-28' }
+          ];
+          sampleDefs.forEach((s) => {
+            const c = CROPS.find((x) => x.id === s.cropId);
+            const costsTotal = {};
+            Object.keys(c.costs).forEach((k) => { costsTotal[k] = c.costs[k] * s.area; });
+            const totalCost = Object.values(costsTotal).reduce((a, b) => a + b, 0);
+            const totalSeedKg = s.seedKgDa * s.area;
+            const totalYieldKg = s.yieldKgDa * s.area;
+            const totalRevenue = s.fieldStatus === 'ekimde' ? 0 : (totalYieldKg * c.salePriceKg) + (c.supportTlDa * s.area) + (c.sideIncomeTlDa * s.area);
+            const netProfit = totalRevenue - totalCost;
+            ledger.push({
+              id: 'smp_' + s.cropId + '_' + Date.now(),
+              cropId: c.id, cropLabel: `${c.name} (${c.sub})`, fieldName: s.fieldName, seasonName: s.seasonName,
+              area: s.area, seedKgDa: s.seedKgDa, yieldKgDa: s.yieldKgDa, salePriceKg: c.salePriceKg,
+              supportTlDa: c.supportTlDa, sideIncomeTlDa: c.sideIncomeTlDa, financeRate: 0,
+              totalSeedKg, totalYieldKg, costsTotal, baseCost: totalCost, totalCost, costPerDa: totalCost / s.area,
+              unitCostKg: totalCost / totalYieldKg, seedMultiplier: totalYieldKg / totalSeedKg,
+              fieldStatus: s.fieldStatus, plantingDate: s.plantingDate, harvestDate: s.harvestDate, totalRevenue: s.fieldStatus === 'ekimde' ? 0 : totalRevenue, netProfit: s.fieldStatus === 'ekimde' ? -totalCost : netProfit, netProfitPerDa: (s.fieldStatus === 'ekimde' ? -totalCost : netProfit) / s.area,
+              profitPct: (netProfit / totalCost) * 100, marginPct: (netProfit / totalRevenue) * 100
+            });
+          });
+          saveLedger();
+          renderLedger();
+          showToast('3 adet örnek tarla kaydı eklendi.');
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          if (ledger.length === 0) { showToast('Dışa aktarılacak kayıt yok.'); return; }
+          const headers = ['Tarla', 'Sezon', 'Ekin', 'Alan (da)', 'Ekilen Tohum (kg)', 'Alinan Urun (kg)', 'Toplam Maliyet (TL)', 'Toplam Gelir (TL)', 'Net Kar (TL)', 'Kar (%)'];
+          const rows = ledger.map((it) => [
+            `"${it.fieldName.replace(/"/g, '""')}"`, `"${it.seasonName.replace(/"/g, '""')}"`, `"${it.cropLabel.replace(/"/g, '""')}"`,
+            it.area, it.totalSeedKg, it.totalYieldKg, it.totalCost.toFixed(2), it.totalRevenue.toFixed(2), it.netProfit.toFixed(2), it.profitPct.toFixed(2)
+          ].join(';'));
+          const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'tarla_hesap_defteri_2026.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('CSV dosyası indirildi.');
+        });
+
+        document.getElementById('clearLedgerBtn').addEventListener('click', () => {
+          if (ledger.length === 0) return;
+          openConfirmModal('Tüm Defteri Temizle', 'Kayıtlı tüm tarla ve sezon verileri silinecektir.', () => {
+            ledger = [];
+            saveLedger();
+            renderLedger();
+            showToast('Tarla defteri temizlendi.');
+          });
+        });
+
+        document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+          if (typeof pendingModalAction === 'function') pendingModalAction();
+          closeConfirmModal();
+        });
+
+        if (window.lucide) lucide.createIcons();
+      });
+    })();
+  </script>
+</body>
+</html>
